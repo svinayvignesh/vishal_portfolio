@@ -19,6 +19,7 @@ npm run lint
 ## How the page works
 
 - **One scroll, no tabs.** Hero → results → experience → skills → about → education → contact.
+- **Drawing set.** The page reads like a set of engineering drawings. The landing portrait sits in the hub of a spur gear (it and its pinion turn in mesh as you scroll, where the browser supports scroll-driven animations). Every other section has its own line drawing on a patch of drafting grid, always beside the heading and never behind body text: a control chart (results), a flow process chart (experience), a value stream map (skills), a bracket in third-angle projection (about), a stress–strain curve (education) and a bolted joint (contact). They live in [`src/components/SectionDrawing.tsx`](src/components/SectionDrawing.tsx); placement per layout is the `.sheet-*` rules in `src/styles.css`.
 - **Experience stage.** While a role is on screen, its model sits on the stage. Moving to another role slides the next model in like parts on a conveyor. Scrolling through a role drives its animation (folder opens, printer lid lifts, CNC work light, furnace heat, turbine spools up, truck headlights). Drag sideways or use the arrow keys to turn a model; vertical swipes still scroll the page.
 - **Phones (priority).** The stage is a band pinned under the top bar and the role text scrolls beneath it. Nothing blocks the first paint: no loading screen and no motion-permission prompt. Tilt control is an opt-in button on the stage.
 - **Two-page layout.** Landscape screens 560 px and wider (laptops, tablets, landscape phones, iPhone Duo unfolded) show the stage as the left page and the text as the right page. The gutter sits on the centre line, which is where iPhone Duo folds, so no text lands on the crease.
@@ -33,6 +34,7 @@ All text lives in [`src/data/portfolioData.ts`](src/data/portfolioData.ts): pers
 - **Write roles to be skimmed:** `headline` is the one line someone takes in at a glance; `impact` holds up to three results shown big (they count up as they come into view, and the first one also rides on the 3D stage); each of the `highlights` starts with a short `lead` that says what changed (it gets underlined in yellow as it scrolls in) and a `detail` that says how. The role facts follow the résumé in `public/resume.pdf`.
 - **Featured project:** a project appears inside the role whose id matches its `roleId`.
 - **Results board:** entries in `results` link to a role by `roleId`. Give `before` and `after` only when both numbers are known.
+- **Certifications under the name:** mark up to four entries in `certifications` with `featured: true` (and a `short` label if the name is long). They show as tags under the name and link to the full list in Education and certifications.
 - `npm test` checks that ids line up and every referenced file exists in `public/`.
 
 ## 3D models

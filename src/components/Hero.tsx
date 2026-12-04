@@ -1,37 +1,35 @@
 import { FileText, Mail, Phone } from 'lucide-react';
 import { portfolioData } from '@/data/portfolioData';
-import { HeroBackdrop } from './HeroBackdrop';
+import { CertStrip } from './CertStrip';
+import { HeroPortrait } from './HeroPortrait';
 import { LinkedInIcon } from './icons';
 
 const { personal } = portfolioData;
 const [role, focus] = personal.title.split('|').map((part) => part.trim());
 
+/**
+ * Phones: portrait centred on top, then name, role and certifications centred, then
+ * the summary. Two-page layouts: the portrait has the left page to itself and the
+ * text sits on the right, so nothing crosses the fold of a foldable.
+ */
 export function Hero() {
   return (
-    <section id="top" aria-labelledby="hero-name" className="hero pt-8 pb-14 spread:pt-14 spread:pb-20">
-      <div className="wrap spread">
-        <div className="relative">
-          <HeroBackdrop />
-          <img
-            src={personal.photo}
-            srcSet={`${personal.photoSmall} 256w, ${personal.photo} 720w`}
-            sizes="(orientation: landscape) and (min-width: 560px) 128px, 96px"
-            alt={`Portrait of ${personal.name}`}
-            width={720}
-            height={723}
-            fetchPriority="high"
-            className="size-24 rounded-lg border border-rule object-cover spread:size-32"
-          />
-          <h1 id="hero-name" className="t-name mt-6">
-            {personal.name}
-          </h1>
-          <p className="mt-4 text-[1.15rem] leading-snug font-[620] [font-stretch:108%] spread:text-[1.3rem]">
-            {role}
-            {focus && <span className="block font-normal text-steel">{focus}</span>}
-          </p>
-        </div>
+    <section id="top" aria-labelledby="hero-name" className="hero">
+      <div className="wrap spread hero-pages">
+        <HeroPortrait />
 
-        <div className="flex flex-col justify-end gap-6">
+        <div className="hero-text">
+          <div className="hero-id">
+            <h1 id="hero-name" className="t-name">
+              {personal.name}
+            </h1>
+            <p className="mt-3 text-[1.15rem] leading-snug font-[620] [font-stretch:108%] spread:text-[1.3rem]">
+              {role}
+              {focus && <span className="block font-normal text-steel">{focus}</span>}
+            </p>
+            <CertStrip />
+          </div>
+
           <p className="t-lede measure font-[520]">{personal.tagline}</p>
           <p className="measure text-steel">{personal.summary}</p>
           <div className="flex flex-wrap gap-2.5">

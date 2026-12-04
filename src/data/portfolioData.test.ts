@@ -67,4 +67,11 @@ describe('portfolio data', () => {
       for (const highlight of role.highlights) expect(highlight.lead.length, role.id).toBeGreaterThan(0);
     }
   });
+
+  it('features two to four certifications under the name, with labels short enough for one line', () => {
+    const featured = certifications.filter((cert) => cert.featured);
+    expect(featured.length).toBeGreaterThanOrEqual(2);
+    expect(featured.length).toBeLessThanOrEqual(4);
+    for (const cert of featured) expect((cert.short ?? cert.name).length, cert.name).toBeLessThanOrEqual(22);
+  });
 });

@@ -36,6 +36,10 @@ export interface Highlight {
 
 export interface Certification {
   name: string;
+  /** Shorter label for the strip under the name at the top of the page. */
+  short?: string;
+  /** Shown in that strip; the full list stays in Education and certifications. */
+  featured?: boolean;
   link?: string;
   issuer?: string;
   issueDate?: string;
@@ -256,8 +260,21 @@ export const portfolioData: PortfolioData = {
     },
   ],
   certifications: [
-    { name: 'Project Management Professional (PMP)', link: '/certificates/pmp-certificate.pdf' },
-    { name: 'SolidWorks CSWA', link: '/certificates/solidworks-cswa.pdf' },
+    {
+      name: 'Project Management Professional (PMP)',
+      short: 'PMP',
+      featured: true,
+      link: '/certificates/pmp-certificate.pdf',
+    },
+    {
+      name: 'CSSGB (Six Sigma Green Belt)',
+      short: 'Six Sigma Green Belt',
+      featured: true,
+      issuer: 'TÜV SÜD',
+      issueDate: 'Jul 2021',
+      credentialId: 'IN/9993/94902',
+    },
+    { name: 'SolidWorks CSWA', featured: true, link: '/certificates/solidworks-cswa.pdf' },
     {
       name: 'Tableau Desktop Specialist',
       link: 'https://www.credly.com/badges/b7bce271-d95a-4f51-9353-f4b1b2a4a938/linked_in_profile',
@@ -269,12 +286,6 @@ export const portfolioData: PortfolioData = {
     {
       name: 'AutoCAD Certified User',
       link: 'https://www.credly.com/badges/5889ca21-7f4a-4df4-ae69-039febc71bfb?source=linked_in_profile',
-    },
-    {
-      name: 'CSSGB (Six Sigma Green Belt)',
-      issuer: 'TÜV SÜD',
-      issueDate: 'Jul 2021',
-      credentialId: 'IN/9993/94902',
     },
   ],
   education: [

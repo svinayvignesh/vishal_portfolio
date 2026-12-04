@@ -1,4 +1,5 @@
 import { portfolioData, roleAnchor, shortYears, type Result } from '@/data/portfolioData';
+import { SectionDrawing } from './SectionDrawing';
 
 const { results, roles } = portfolioData;
 
@@ -6,7 +7,8 @@ const formatValue = (value: number, unit: Result['unit']) => (unit === '%' ? `${
 
 export function Results() {
   return (
-    <section id="results" aria-labelledby="results-title" className="section border-t border-rule">
+    <section id="results" aria-labelledby="results-title" className="section has-sheet border-t border-rule">
+      <SectionDrawing kind="results" />
       <div className="wrap">
         <h2 id="results-title" className="t-h2">
           Results

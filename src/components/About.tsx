@@ -1,10 +1,12 @@
 import { portfolioData } from '@/data/portfolioData';
+import { SectionDrawing } from './SectionDrawing';
 
 const { about } = portfolioData;
 
 export function About() {
   return (
-    <section id="about" aria-labelledby="about-title" className="section border-t border-rule">
+    <section id="about" aria-labelledby="about-title" className="section has-sheet border-t border-rule">
+      <SectionDrawing kind="about" />
       <div className="wrap spread">
         <div>
           <h2 id="about-title" className="t-h2">

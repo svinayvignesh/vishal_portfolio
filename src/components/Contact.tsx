@@ -1,5 +1,6 @@
 import { FileText, Mail, Phone } from 'lucide-react';
 import { portfolioData } from '@/data/portfolioData';
+import { SectionDrawing } from './SectionDrawing';
 import { LinkedInIcon } from './icons';
 
 const { personal } = portfolioData;
@@ -23,7 +24,8 @@ export function Contact() {
   ];
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="section border-t border-rule">
+    <section id="contact" aria-labelledby="contact-title" className="section has-sheet border-t border-rule">
+      <SectionDrawing kind="contact" />
       <div className="wrap spread">
         <div>
           <h2 id="contact-title" className="t-h2">

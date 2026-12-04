@@ -3,6 +3,7 @@ import { portfolioData } from '@/data/portfolioData';
 import { useChapterTracking } from '@/hooks/useChapterTracking';
 import { Chapter } from './Chapter';
 import { Stage } from './Stage';
+import { SectionDrawing } from '@/components/SectionDrawing';
 
 const { roles, projects } = portfolioData;
 
@@ -12,7 +13,8 @@ export function Career() {
   useChapterTracking(listRef, stageRef);
 
   return (
-    <section id="experience" aria-labelledby="experience-title" className="section border-t border-rule">
+    <section id="experience" aria-labelledby="experience-title" className="section has-sheet border-t border-rule">
+      <SectionDrawing kind="experience" />
       <div className="wrap">
         <header className="mb-8 spread:mb-4">
           <h2 id="experience-title" className="t-h2">

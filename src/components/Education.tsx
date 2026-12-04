@@ -1,11 +1,13 @@
 import { ExternalLink, FileText } from 'lucide-react';
 import { portfolioData, formatPeriod, type Certification } from '@/data/portfolioData';
+import { SectionDrawing } from './SectionDrawing';
 
 const { education, certifications } = portfolioData;
 
 export function Education() {
   return (
-    <section id="education" aria-labelledby="education-title" className="section border-t border-rule">
+    <section id="education" aria-labelledby="education-title" className="section has-sheet border-t border-rule">
+      <SectionDrawing kind="education" />
       <div className="wrap">
         <h2 id="education-title" className="t-h2">
           Education and certifications
@@ -37,7 +39,7 @@ export function Education() {
               ))}
             </ul>
           </div>
-          <div>
+          <div id="certifications" className="scroll-mt-[calc(var(--bar-h)+1.5rem)]">
             <h3 className="t-h4">Certifications</h3>
             <ul className="mt-4 divide-y divide-rule border-y border-rule">
               {certifications.map((cert) => (

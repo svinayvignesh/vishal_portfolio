@@ -20,3 +20,6 @@ dist-ssr
 # Local-only tool settings
 .claude/settings.local.json
 .vercel
+
+# Large model downloads (scripts/prepare-models.mjs fetches them again)
+models-src/downloads

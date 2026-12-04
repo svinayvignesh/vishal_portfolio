@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "vitest run",
-    "models": "node scripts/optimize-models.mjs && node scripts/measure-models.mjs"
+    "models": "node scripts/optimize-models.mjs && node scripts/measure-models.mjs",
+    "models:prepare": "node scripts/prepare-models.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

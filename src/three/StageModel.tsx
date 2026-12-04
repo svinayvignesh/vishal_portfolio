@@ -14,7 +14,17 @@ import {
 } from 'three';
 import { models, type ModelId } from '@/data/models';
 import { accentOff, setAccent } from './accent';
-import { FOLDER_OPEN, FOLDER_PAGE, FOLDER_PAGE_LIFT, PRINTER_LID, PRINTER_LID_LIFT } from './framing';
+import {
+  PRESS_RAM,
+  PRESS_STROKE,
+  PRINTER_LID,
+  PRINTER_LID_LIFT,
+  ROUTER_CARRIAGE,
+  ROUTER_CARRIAGE_CENTRE,
+  ROUTER_CARRIAGE_SWING,
+  ROUTER_GANTRY,
+  ROUTER_GANTRY_TRAVEL,
+} from './framing';
 import type { Normalization } from './normalize';
 import { DRACO_PATH, getFraming } from './registry';
 
@@ -34,14 +44,12 @@ export function StageModel({ id, active, progressRef, reducedMotion }: StageMode
   const model = models[id];
   const gltf = useGLTF(model.url, DRACO_PATH);
   const root = useRef<Group>(null);
-  /** Moves the model (and its floor) on the stage; see FolderBehavior. */
-  const shift = useRef<Group>(null);
 
   // Its materials were prepared and compiled while warming up (registry.ts), before it came on stage.
   const { center, scale, height, footprint } = getFraming(id);
 
   return (
-    <group ref={shift}>
+    <group>
       <group scale={scale}>
         <group position={[-center.x, -center.y, -center.z]}>
           <group ref={root} rotation={model.view.pose}>
@@ -52,8 +60,6 @@ export function StageModel({ id, active, progressRef, reducedMotion }: StageMode
               scene={gltf.scene}
               animations={gltf.animations}
               root={root}
-              shift={shift}
-              footprint={footprint}
               progressRef={progressRef}
               reducedMotion={reducedMotion}
             />
@@ -147,22 +153,20 @@ interface BehaviorProps {
   scene: Object3D;
   animations: AnimationClip[];
   root: React.RefObject<Group | null>;
-  shift: React.RefObject<Group | null>;
-  footprint: Normalization['footprint'];
   progressRef: { current: number };
   reducedMotion: boolean;
 }
 
 function Behavior(props: BehaviorProps) {
   switch (props.id) {
-    case 'folder':
-      return <FolderBehavior {...props} />;
+    case 'router':
+      return <RouterBehavior {...props} />;
     case 'printer':
       return <PrinterBehavior {...props} />;
     case 'cnc':
       return <CncBehavior {...props} />;
-    case 'furnace':
-      return <FurnaceBehavior {...props} />;
+    case 'press':
+      return <PressBehavior {...props} />;
     case 'turbine':
       return <TurbineBehavior {...props} />;
     case 'truck':
@@ -171,41 +175,38 @@ function Behavior(props: BehaviorProps) {
 }
 
 /**
- * The folder opens and a page lifts out as the role is read. The stage is
- * framed for the open folder, so while it's closed it is slid over to the
- * centre, and eases across as the cover swings open.
+ * The router at work: the gantry runs down the table while the spindle carriage
+ * swings across it, like a toolpath, as the role is read.
  */
-function FolderBehavior({ scene, animations, root, shift, footprint, progressRef }: BehaviorProps) {
-  const { actions, names } = useAnimations(animations, root);
-  const page = useMemo(() => scene.getObjectByName(FOLDER_PAGE), [scene]);
-  const pageBaseY = useMemo(() => page?.position.y ?? 0, [page]);
-
-  useEffect(() => {
-    const action = actions[names[0]];
-    if (!action) return;
-    action.reset().play();
-    action.paused = true;
-    return () => {
-      action.stop();
+function RouterBehavior({ scene, progressRef }: BehaviorProps) {
+  const parts = useMemo(() => {
+    const gantry = scene.getObjectByName(ROUTER_GANTRY);
+    const carriage = scene.getObjectByName(ROUTER_CARRIAGE);
+    return {
+      gantry,
+      carriage,
+      gantryRest: gantry?.position.clone(),
+      carriageRest: carriage?.position.clone(),
     };
-  }, [actions, names]);
+  }, [scene]);
 
   useFrame(() => {
-    const action = actions[names[0]];
+    const { gantry, carriage, gantryRest, carriageRest } = parts;
     const p = progressRef.current;
-    const open = smooth(0.02, 0.55, p);
-    if (action) action.time = action.getClip().duration * FOLDER_OPEN * open;
-    if (page) page.position.y = pageBaseY + FOLDER_PAGE_LIFT * smooth(0.3, 0.75, p);
-    shift.current?.position.set(-footprint.x * (1 - open), 0, -footprint.z * (1 - open));
+    const [from, to] = ROUTER_GANTRY_TRAVEL;
+    const along = from + (to - from) * smooth(0, 1, p);
+    const across = ROUTER_CARRIAGE_CENTRE + ROUTER_CARRIAGE_SWING * Math.sin(p * Math.PI * 3);
+    if (gantry && gantryRest) gantry.position.set(gantryRest.x + along, gantryRest.y, gantryRest.z);
+    if (carriage && carriageRest) carriage.position.set(carriageRest.x + along, carriageRest.y, carriageRest.z + across);
   });
 
-  useEffect(() => {
-    const group = shift.current;
-    return () => {
-      if (page) page.position.y = pageBaseY;
-      group?.position.set(0, 0, 0);
-    };
-  }, [page, pageBaseY, shift]);
+  useEffect(
+    () => () => {
+      if (parts.gantry && parts.gantryRest) parts.gantry.position.copy(parts.gantryRest);
+      if (parts.carriage && parts.carriageRest) parts.carriage.position.copy(parts.carriageRest);
+    },
+    [parts],
+  );
 
   return null;
 }
@@ -238,12 +239,22 @@ function CncBehavior({ active, progressRef }: BehaviorProps) {
   return null;
 }
 
-/** A warm rim light builds behind the furnace as the role is read, like heat. */
-function FurnaceBehavior({ active, progressRef }: BehaviorProps) {
+/** The ram comes down onto the aluminium sheet on the anvil as the role is read. */
+function PressBehavior({ scene, progressRef }: BehaviorProps) {
+  const ram = useMemo(() => scene.getObjectByName(PRESS_RAM), [scene]);
+  const restY = useMemo(() => ram?.position.y ?? 0, [ram]);
+
   useFrame(() => {
-    if (active) setAccent(2.2 * smooth(0.05, 0.7, progressRef.current), '#ff8a3d', [-6, 4, -9]);
+    if (ram) ram.position.y = restY - PRESS_STROKE * smooth(0.15, 0.75, progressRef.current);
   });
-  useAccentOffWhenLeaving(active);
+
+  useEffect(
+    () => () => {
+      if (ram) ram.position.y = restY;
+    },
+    [ram, restY],
+  );
+
   return null;
 }
 

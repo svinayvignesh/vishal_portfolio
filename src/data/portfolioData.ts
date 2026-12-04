@@ -306,7 +306,7 @@ export const portfolioData: PortfolioData = {
   roles: [
     {
       id: 'production-engineer',
-      model: 'folder',
+      model: 'router',
       title: 'Production Engineer',
       company: 'MJB Wood Group',
       logo: '/logos/mjb-wood.webp',
@@ -434,7 +434,7 @@ export const portfolioData: PortfolioData = {
     },
     {
       id: 'quality-aluminum',
-      model: 'furnace',
+      model: 'press',
       title: 'Continuous Improvement Intern',
       company: 'Quality Aluminum Products',
       logo: '/logos/quality-aluminum.webp',

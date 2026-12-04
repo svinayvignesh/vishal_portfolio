@@ -19,14 +19,14 @@ export interface ModelFraming {
 }
 
 export const modelFraming: Record<ModelId, ModelFraming> = {
-  folder: {
+  router: {
     pose: [0, 0, 0],
-    scale: 0.3305,
-    center: [-1.04549, 1.067, -0.04277],
-    height: 0.75052,
-    width: 1.59598,
-    depth: 1.20534,
-    footprint: { x: 0.37683, z: 0, width: 0.84231, depth: 1.20534 },
+    scale: 0.45715,
+    center: [0.26193, 0.6272, 0.03341],
+    height: 0.57352,
+    width: 1.72747,
+    depth: 1.00789,
+    footprint: { x: 0, z: 0, width: 1.72747, depth: 1.00789 },
   },
   printer: {
     pose: [0, 0, 0],
@@ -46,14 +46,14 @@ export const modelFraming: Record<ModelId, ModelFraming> = {
     depth: 1.16928,
     footprint: { x: 0, z: 0, width: 1.62259, depth: 1.16928 },
   },
-  furnace: {
+  press: {
     pose: [0, 0, 0],
-    scale: 0.11562,
-    center: [0.86974, 3.61703, 3.37677],
-    height: 0.83698,
-    width: 1.51805,
-    depth: 1.30212,
-    footprint: { x: 0, z: 0, width: 1.51805, depth: 1.30212 },
+    scale: 1.07525,
+    center: [-0.1, -0.60671, -0.00002],
+    height: 1.92622,
+    width: 1.82793,
+    depth: 0.81159,
+    footprint: { x: 0, z: 0, width: 1.82793, depth: 0.81159 },
   },
   turbine: {
     pose: [0, 0, 0],

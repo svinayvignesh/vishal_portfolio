@@ -38,6 +38,8 @@ export interface ModelView {
   reflections?: number;
   /** Materials (matched by name) that get a glossy clear coat, like car paint. */
   clearcoat?: RegExp;
+  /** Materials (matched by name) that light up as the role is read, like headlights. */
+  glow?: RegExp;
 }
 
 export interface StageModel {
@@ -140,6 +142,7 @@ export const models: Record<ModelId, StageModel> = {
       // Black paint vanishes on a dark stage; a clear coat gives it the highlights real paint has.
       reflections: 1.4,
       clearcoat: /^PaletteMaterial/,
+      glow: /lights|luces/i,
     },
   },
 };

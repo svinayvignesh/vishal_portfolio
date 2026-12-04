@@ -44,9 +44,15 @@ All text lives in [`src/data/portfolioData.ts`](src/data/portfolioData.ts): pers
 
 `npm run models` rebuilds the web versions: it simplifies dense meshes, re-encodes textures as WebP (≤1024 px), and compresses geometry with Draco. The folder is the exception: its opening is baked as one morph target per frame, so the script keeps only the part the site plays (every third frame of the first 3.5 s) and uses Meshopt, leaving the morph normals at full precision (quantized, the cover's inside rendered black). The tools aren't site dependencies; the script prints the one-line install command if they're missing. The Draco decoder is self-hosted in `public/draco/`, so no third-party CDN is used.
 
-To change how a model is framed (resting angle, camera height, zoom), edit its `view` in `src/data/models.ts`. `reflections` and `clearcoat` there tune how a model picks up the studio lights (the black truck uses both).
+It then runs `scripts/measure-models.mjs`, which measures each model once (size, centre, footprint, allowing for the poses it animates through) and writes [`src/data/modelFraming.ts`](src/data/modelFraming.ts), so the browser never has to scan a model's vertices. Re-run `npm run models` after replacing a model or changing its `view.pose`; `npm test` fails if the framing is out of date.
+
+To change how a model is framed (resting angle, camera height, zoom), edit its `view` in `src/data/models.ts`. `reflections`, `clearcoat` and `glow` there tune how a model picks up the studio lights (the black truck uses all three).
 
 The stage is a dark photo studio built in code ([`src/three/StudioLights.tsx`](src/three/StudioLights.tsx)): an overhead softbox, cool and warm side strips and a rim light, plus a contact shadow under each model. It renders only when something moves (scrolling, dragging, a model change, the turbine spinning), at a fixed resolution.
+
+Keeping it smooth:
+- **Models are warmed up before they come on stage** ([`src/three/registry.ts`](src/three/registry.ts)): the next and previous roles' models are downloaded, their shaders compiled in the background and their textures uploaded while you read the current role. Compiling a shader on first draw froze the page for about 160 ms per material on a Mac.
+- **The set of lights never changes.** Adding or removing a light makes three.js recompile every material in the scene, so per-model lighting effects (the CNC's work light, the furnace's heat) drive one accent light that is always there ([`src/three/accent.ts`](src/three/accent.ts)).
 
 ## Deploying
 

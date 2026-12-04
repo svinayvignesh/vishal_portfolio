@@ -1,5 +1,5 @@
-import { useThree } from '@react-three/fiber';
-import { useEffect } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useRef } from 'react';
 import {
   BackSide,
   BoxGeometry,
@@ -10,8 +10,11 @@ import {
   PlaneGeometry,
   PMREMGenerator,
   Scene,
+  type DirectionalLight,
   type Vector3Tuple,
 } from 'three';
+import { accent } from './accent';
+import { frameStep, Spring } from './spring';
 
 /**
  * A dark photo studio, built on the GPU at start-up (no HDR download): a dim
@@ -76,6 +79,27 @@ export function StudioLights() {
       <directionalLight position={[-6, 5, -7]} intensity={2.2} color="#bcd3ff" />
       <directionalLight position={[7, 3, -5]} intensity={0.9} color="#e6eeff" />
       <hemisphereLight args={['#c9d6e8', '#0d1219', 0.35]} />
+      <AccentLight />
     </>
   );
+}
+
+/** The always-present accent light (see accent.ts), eased so it fades in and out. */
+function AccentLight() {
+  const light = useRef<DirectionalLight>(null);
+  const intensity = useRef(new Spring(0));
+
+  useFrame((state, frameDelta) => {
+    const current = light.current;
+    if (!current) return;
+    const delta = frameStep(frameDelta);
+    const spring = intensity.current;
+    spring.step(accent.target, 0.3, delta);
+    current.intensity = Math.max(0, spring.value);
+    current.color.lerp(accent.color, 1 - Math.exp(-10 * delta));
+    current.position.copy(accent.position);
+    if (!spring.settled(accent.target, 1e-3)) state.invalidate();
+  });
+
+  return <directionalLight ref={light} intensity={0} />;
 }

@@ -1,7 +1,8 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { models } from './models';
+import { modelFraming } from './modelFraming';
+import { models, type ModelId } from './models';
 import { portfolioData, shortYears } from './portfolioData';
 
 const publicFile = (path: string) => fileURLToPath(new URL(`../../public${path}`, import.meta.url));
@@ -46,5 +47,16 @@ describe('portfolio data', () => {
     expect(shortYears('Aug 2024 - Jan 2026')).toBe('2024–26');
     expect(shortYears('Jan 2018 - Apr 2018')).toBe('2018');
     expect(shortYears('2017')).toBe('2017');
+  });
+
+  it('has up-to-date framing for every model (run `npm run models` if not)', () => {
+    for (const id of Object.keys(models) as ModelId[]) {
+      const framing = modelFraming[id];
+      expect(framing, id).toBeDefined();
+      expect(framing.pose, id).toEqual(models[id].view.pose);
+      for (const value of [framing.scale, framing.height, ...framing.center]) {
+        expect(Number.isFinite(value), id).toBe(true);
+      }
+    }
   });
 });

@@ -5,6 +5,8 @@ export interface MaterialOptions {
   reflections?: number;
   /** Materials (matched by name) that get a glossy clear coat, like car paint. */
   clearcoat?: RegExp;
+  /** Materials (matched by name) that can glow, like headlights. They start dark. */
+  glow?: RegExp;
 }
 
 const coated = new Map<Material, MeshPhysicalMaterial>();
@@ -31,9 +33,13 @@ const prepared = new WeakSet<Object3D>();
  *   for in battery and heat.
  * - Environment reflections are evened out so every model sits in the same
  *   studio light (or set per model, see ModelView.reflections).
- * - Optionally, paint-like materials get a clear coat (see ModelView.clearcoat).
+ * - Optionally, paint-like materials get a clear coat and lamps get set up to
+ *   glow (see ModelView.clearcoat and ModelView.glow).
+ *
+ * All of this happens before the model's shaders are compiled (see
+ * registry.ts): changing a material's features afterwards would compile them again.
  */
-export function prepareMaterials(scene: Object3D, { reflections = 1, clearcoat }: MaterialOptions = {}) {
+export function prepareMaterials(scene: Object3D, { reflections = 1, clearcoat, glow }: MaterialOptions = {}) {
   if (prepared.has(scene)) return;
   prepared.add(scene);
 
@@ -53,6 +59,12 @@ export function prepareMaterials(scene: Object3D, { reflections = 1, clearcoat }
       }
       if (material instanceof MeshStandardMaterial) {
         material.envMapIntensity = reflections;
+        if (glow?.test(material.name)) {
+          material.emissive.set('#fff4dc');
+          material.emissiveMap = material.map;
+          material.emissiveIntensity = 0;
+          material.needsUpdate = true;
+        }
       }
     }
   });

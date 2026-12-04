@@ -4,7 +4,7 @@ import { MathUtils, type PerspectiveCamera } from 'three';
 import { models } from '@/data/models';
 import { portfolioData } from '@/data/portfolioData';
 import { motion, useStage } from '@/state/stage';
-import { measured } from './registry';
+import { getFraming } from './registry';
 import { frameStep, Spring } from './spring';
 
 export interface StageInsets {
@@ -24,7 +24,6 @@ export function CameraRig({ insets }: { insets: StageInsets }) {
   const size = useThree((s) => s.size);
   const invalidate = useThree((s) => s.invalidate);
   const springs = useRef<{ distance: Spring; elevation: Spring } | null>(null);
-  const target = useRef({ distance: 0, elevation: 0 });
 
   // Shift the image so the model centres in the band between the overlays.
   useEffect(() => {
@@ -41,23 +40,16 @@ export function CameraRig({ insets }: { insets: StageInsets }) {
     const delta = frameStep(frameDelta);
     const id = portfolioData.roles[useStage.getState().activeIndex].model;
     const view = models[id].view;
-    const normalization = measured.get(id);
-
-    // Until the next model has loaded and been measured, hold the current framing.
-    if (normalization) {
-      const elevation = view.elevation + motion.tiltY * 0.12;
-      const halfFov = MathUtils.degToRad(camera.fov) / 2;
-      const usableHeight = Math.max(0.35, 1 - (insets.top + insets.bottom) / Math.max(size.height, 1));
-      const tanV = Math.tan(halfFov) * usableHeight;
-      const tanH = Math.tan(halfFov) * camera.aspect * 0.9;
-      // Silhouette of a cylinder (radius 1, height h) seen from `elevation`.
-      const halfHeight = (normalization.height / 2) * Math.cos(elevation) + Math.sin(elevation);
-      const fit = Math.max(halfHeight / tanV, 1 / tanH);
-      target.current = { distance: (1 + fit * 1.04) / view.zoom, elevation };
-    } else if (!springs.current) {
-      return;
-    }
-    const { distance, elevation } = target.current;
+    const normalization = getFraming(id);
+    const elevation = view.elevation + motion.tiltY * 0.12;
+    const halfFov = MathUtils.degToRad(camera.fov) / 2;
+    const usableHeight = Math.max(0.35, 1 - (insets.top + insets.bottom) / Math.max(size.height, 1));
+    const tanV = Math.tan(halfFov) * usableHeight;
+    const tanH = Math.tan(halfFov) * camera.aspect * 0.9;
+    // Silhouette of a cylinder (radius 1, height h) seen from `elevation`.
+    const halfHeight = (normalization.height / 2) * Math.cos(elevation) + Math.sin(elevation);
+    const fit = Math.max(halfHeight / tanV, 1 / tanH);
+    const distance = (1 + fit * 1.04) / view.zoom;
 
     if (!springs.current) springs.current = { distance: new Spring(distance), elevation: new Spring(elevation) };
     const s = springs.current;

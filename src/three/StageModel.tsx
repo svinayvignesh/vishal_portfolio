@@ -1,47 +1,24 @@
 import { useAnimations, useGLTF } from '@react-three/drei';
-import { useFrame, useThree } from '@react-three/fiber';
+import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import {
   CanvasTexture,
-  Color,
   LoopRepeat,
   MathUtils,
   Mesh,
   MeshStandardMaterial,
   SRGBColorSpace,
   type AnimationClip,
-  type DirectionalLight,
   type Group,
   type Object3D,
-  type PointLight,
 } from 'three';
 import { models, type ModelId } from '@/data/models';
-import { prepareMaterials } from './materials';
-import { measureModel, morphPoseAt, nodeOffset, type ExtremePose, type Normalization } from './normalize';
-import { DRACO_PATH } from './registry';
-
-/** Fraction of the folder clip at which the folder is fully open (the clip is trimmed to end there). */
-const FOLDER_OPEN = 1;
-const PRINTER_LID = 'capac_Material029_0';
-const PRINTER_LID_LIFT = 0.3;
-const FOLDER_PAGE = 'A4_Page3Shape_2_0';
+import { accentOff, setAccent } from './accent';
+import { FOLDER_OPEN, FOLDER_PAGE, FOLDER_PAGE_LIFT, PRINTER_LID, PRINTER_LID_LIFT } from './framing';
+import type { Normalization } from './normalize';
+import { DRACO_PATH, getFraming } from './registry';
 
 const smooth = (edge0: number, edge1: number, x: number) => MathUtils.smoothstep(x, edge0, edge1);
-
-/** Poses a model passes through while animating, so the framing allows for them. */
-function extremePosesFor(id: ModelId, animations: AnimationClip[]): ExtremePose[] {
-  if (id === 'folder' && animations[0]) {
-    const clip = animations[0];
-    // Cover standing upright part-way through opening, then lying fully open.
-    return [
-      morphPoseAt(clip, clip.duration * FOLDER_OPEN * 0.55),
-      morphPoseAt(clip, clip.duration * FOLDER_OPEN),
-      nodeOffset(FOLDER_PAGE, [0, 0.3, 0]),
-    ];
-  }
-  if (id === 'printer') return [nodeOffset(PRINTER_LID, [0, PRINTER_LID_LIFT, 0])];
-  return [];
-}
 
 interface StageModelProps {
   id: ModelId;
@@ -50,29 +27,18 @@ interface StageModelProps {
   /** Smoothed 0 → 1 progress through the role chapter. */
   progressRef: { current: number };
   reducedMotion: boolean;
-  onMeasured: (id: ModelId, normalization: Normalization) => void;
 }
 
-/** Loads one model, normalises its size and runs its scroll-linked animation. */
-export function StageModel({ id, active, progressRef, reducedMotion, onMeasured }: StageModelProps) {
+/** One model, scaled and centred from its measured framing, running its scroll-linked animation. */
+export function StageModel({ id, active, progressRef, reducedMotion }: StageModelProps) {
   const model = models[id];
   const gltf = useGLTF(model.url, DRACO_PATH);
   const root = useRef<Group>(null);
   /** Moves the model (and its floor) on the stage; see FolderBehavior. */
   const shift = useRef<Group>(null);
-  const invalidate = useThree((s) => s.invalidate);
 
-  const normalization = useMemo(() => {
-    prepareMaterials(gltf.scene, model.view);
-    return measureModel(gltf.scene, model.view.pose, extremePosesFor(id, gltf.animations));
-  }, [gltf, id, model.view]);
-
-  useEffect(() => {
-    onMeasured(id, normalization);
-    invalidate();
-  }, [id, normalization, onMeasured, invalidate]);
-
-  const { center, scale, height, footprint } = normalization;
+  // Its materials were prepared and compiled while warming up (registry.ts), before it came on stage.
+  const { center, scale, height, footprint } = getFraming(id);
 
   return (
     <group ref={shift}>
@@ -229,7 +195,7 @@ function FolderBehavior({ scene, animations, root, shift, footprint, progressRef
     const p = progressRef.current;
     const open = smooth(0.02, 0.55, p);
     if (action) action.time = action.getClip().duration * FOLDER_OPEN * open;
-    if (page) page.position.y = pageBaseY + 0.3 * smooth(0.3, 0.75, p);
+    if (page) page.position.y = pageBaseY + FOLDER_PAGE_LIFT * smooth(0.3, 0.75, p);
     shift.current?.position.set(-footprint.x * (1 - open), 0, -footprint.z * (1 - open));
   });
 
@@ -263,22 +229,30 @@ function PrinterBehavior({ scene, progressRef }: BehaviorProps) {
   return null;
 }
 
-/** A work light inside the enclosure comes on while the role is read. */
-function CncBehavior({ progressRef }: BehaviorProps) {
-  const light = useRef<PointLight>(null);
+/** The shop's work light comes on over the machine as the role is read. */
+function CncBehavior({ active, progressRef }: BehaviorProps) {
   useFrame(() => {
-    if (light.current) light.current.intensity = 5 * smooth(0.05, 0.35, progressRef.current);
+    if (active) setAccent(1.6 * smooth(0.05, 0.35, progressRef.current), '#d6e8ff', [2, 6, 5]);
   });
-  return <pointLight ref={light} position={[0.1, 1.25, 0.2]} color="#d6e8ff" distance={4} decay={2} intensity={0} />;
+  useAccentOffWhenLeaving(active);
+  return null;
 }
 
 /** A warm rim light builds behind the furnace as the role is read, like heat. */
-function FurnaceBehavior({ progressRef }: BehaviorProps) {
-  const light = useRef<DirectionalLight>(null);
+function FurnaceBehavior({ active, progressRef }: BehaviorProps) {
   useFrame(() => {
-    if (light.current) light.current.intensity = 2.2 * smooth(0.05, 0.7, progressRef.current);
+    if (active) setAccent(2.2 * smooth(0.05, 0.7, progressRef.current), '#ff8a3d', [-6, 4, -9]);
   });
-  return <directionalLight ref={light} position={[-6, 4, -9]} color="#ff8a3d" intensity={0} />;
+  useAccentOffWhenLeaving(active);
+  return null;
+}
+
+/** Fades the accent light out when this model stops being the one on stage. */
+function useAccentOffWhenLeaving(active: boolean) {
+  useEffect(() => {
+    if (!active) return;
+    return accentOff;
+  }, [active]);
 }
 
 /** The turbine spools up as the role is read. */
@@ -312,22 +286,18 @@ function TurbineBehavior({ animations, root, progressRef, reducedMotion, active 
   return null;
 }
 
-/** Headlights come on as the role is read. */
-function TruckBehavior({ scene, progressRef }: BehaviorProps) {
+/** Headlights come on as the role is read (their materials are set up to glow by prepareMaterials). */
+function TruckBehavior({ id, scene, progressRef }: BehaviorProps) {
   const lights = useMemo(() => {
-    const found: MeshStandardMaterial[] = [];
+    const glow = models[id].view.glow;
+    const found = new Set<MeshStandardMaterial>();
     scene.traverse((object) => {
-      if (!(object instanceof Mesh)) return;
-      const material = object.material;
-      if (material instanceof MeshStandardMaterial && /lights|luces/i.test(material.name)) {
-        material.emissive = new Color('#fff4dc');
-        material.emissiveMap = material.map;
-        material.needsUpdate = true;
-        found.push(material);
+      if (object instanceof Mesh && object.material instanceof MeshStandardMaterial && glow?.test(object.material.name)) {
+        found.add(object.material);
       }
     });
-    return found;
-  }, [scene]);
+    return [...found];
+  }, [id, scene]);
 
   useFrame(() => {
     const on = smooth(0.15, 0.45, progressRef.current);

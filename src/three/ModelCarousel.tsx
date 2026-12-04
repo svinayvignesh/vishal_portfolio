@@ -1,20 +1,18 @@
+import { useGLTF } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Component, Suspense, useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { MathUtils, type Group, type PerspectiveCamera } from 'three';
 import { models, type ModelId } from '@/data/models';
 import { portfolioData } from '@/data/portfolioData';
 import { motion, useStage } from '@/state/stage';
-import type { Normalization } from './normalize';
-import { measured, preloadModel } from './registry';
+import { DRACO_PATH, isWarm, warmModel, whenWarm } from './registry';
 import { frameStep, Spring } from './spring';
 import { StageModel } from './StageModel';
 
 const roles = portfolioData.roles;
 const modelAt = (index: number) => roles[index].model;
-
-const rememberSize = (id: ModelId, normalization: Normalization) => {
-  measured.set(id, normalization);
-};
+/** Models to have loaded and ready around the active role: the next ones first. */
+const NEIGHBOURS = [1, -1, 2];
 
 /** Half the width the camera sees at the model's centre, in normalised units. */
 function visibleHalfWidth(camera: PerspectiveCamera) {
@@ -58,16 +56,20 @@ export function ModelCarousel({ reducedMotion }: { reducedMotion: boolean }) {
     setSlots((list) => list.filter((slot) => slot !== id));
   }, []);
 
-  useEffect(() => {
-    for (const offset of [1, -1, 2]) {
-      const role = roles[activeIndex + offset];
-      if (role) preloadModel(role.model);
-    }
-  }, [activeIndex]);
+  const warmIds = [activeIndex, ...NEIGHBOURS.map((offset) => activeIndex + offset)]
+    .filter((index) => index >= 0 && index < roles.length)
+    .map(modelAt);
 
   return (
     <>
       <DragDynamics />
+      {warmIds.map((id) => (
+        <SlotErrorBoundary key={`warm-${id}`} id={id} onFailed={() => {}}>
+          <Suspense fallback={null}>
+            <Warmup id={id} />
+          </Suspense>
+        </SlotErrorBoundary>
+      ))}
       {slots.map((id) => (
         <SlotErrorBoundary key={id} id={id} onFailed={failSlot}>
           <Suspense fallback={id === activeId ? <LoadingReporter /> : null}>
@@ -93,6 +95,18 @@ interface ModelSlotProps {
   onExited: (id: ModelId) => void;
 }
 
+/** Loads a model ahead of time and gets it ready to draw (see warmModel in registry.ts). */
+function Warmup({ id }: { id: ModelId }) {
+  const { scene: model } = useGLTF(models[id].url, DRACO_PATH);
+  const gl = useThree((s) => s.gl);
+  const camera = useThree((s) => s.camera);
+  const stage = useThree((s) => s.scene);
+  useEffect(() => {
+    warmModel(id, model, gl, camera, stage);
+  }, [id, model, gl, camera, stage]);
+  return null;
+}
+
 function ModelSlot({ id, active, directions, reducedMotion, onExited }: ModelSlotProps) {
   const conveyor = useRef<Group>(null);
   const turntable = useRef<Group>(null);
@@ -106,13 +120,35 @@ function ModelSlot({ id, active, directions, reducedMotion, onExited }: ModelSlo
   const exited = useRef(false);
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   const setModelStatus = useStage((s) => s.setModelStatus);
+  /** Shaders compiled and textures uploaded: it can come on stage without a hitch. */
+  const [ready, setReady] = useState(() => isWarm(id));
 
   useEffect(() => {
-    if (active) setModelStatus('ready');
-  }, [active, setModelStatus]);
+    if (ready) return;
+    let current = true;
+    whenWarm(id).then(() => {
+      if (current) setReady(true);
+    });
+    return () => {
+      current = false;
+    };
+  }, [id, ready]);
+
+  useEffect(() => {
+    if (active) setModelStatus(ready ? 'ready' : 'loading');
+  }, [active, ready, setModelStatus]);
 
   useFrame((state, frameDelta) => {
     if (!conveyor.current || !turntable.current) return;
+    conveyor.current.visible = ready;
+    if (!ready) {
+      // Not ready to draw yet: wait off stage. If it's already been replaced, just leave.
+      if (!active && !exited.current) {
+        exited.current = true;
+        onExited(id);
+      }
+      return;
+    }
     const delta = frameStep(frameDelta);
     const view = models[id].view;
     const s = springs.current;
@@ -152,15 +188,9 @@ function ModelSlot({ id, active, directions, reducedMotion, onExited }: ModelSlo
   });
 
   return (
-    <group ref={conveyor}>
+    <group ref={conveyor} visible={ready}>
       <group ref={turntable}>
-        <StageModel
-          id={id}
-          active={active}
-          progressRef={progress}
-          reducedMotion={reducedMotion}
-          onMeasured={rememberSize}
-        />
+        <StageModel id={id} active={active} progressRef={progress} reducedMotion={reducedMotion} />
       </group>
     </group>
   );

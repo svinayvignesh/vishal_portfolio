@@ -10,11 +10,28 @@ export interface CareerRole {
   logo?: string;
   location?: string;
   period: string;
-  summary: string;
-  highlights: string[];
+  /** What the role was about, in one line someone can take in at a glance. */
+  headline: string;
+  /** Results shown big (up to three); the first also shows on the 3D stage. */
+  impact?: Impact[];
+  /** Each achievement leads with its result; the detail says how. */
+  highlights: Highlight[];
   skills: string[];
   /** Optional certificate image opened from the role. */
   certificate?: string;
+}
+
+export interface Impact {
+  /** Shown as `${sign}${value}${unit}`, counting up from zero when it comes into view. */
+  value: number;
+  sign?: '+' | '−' | '≤';
+  unit: string;
+  label: string;
+}
+
+export interface Highlight {
+  lead: string;
+  detail?: string;
 }
 
 export interface Certification {
@@ -274,6 +291,7 @@ export const portfolioData: PortfolioData = {
       logo: '/logos/sastra.webp',
     },
   ],
+  // Facts follow Vishal's résumé (public/resume.pdf).
   roles: [
     {
       id: 'production-engineer',
@@ -283,22 +301,44 @@ export const portfolioData: PortfolioData = {
       logo: '/logos/mjb-wood.webp',
       location: 'Charlotte, NC',
       period: 'Aug 2024 - Jan 2026',
-      summary:
-        'Spearheaded continuous improvement initiatives across fabrication and assembly operations, delivering measurable gains in equipment reliability, process stability, and on-time delivery through structured problem-solving and cross-functional collaboration.',
+      headline: 'Took new CNC and panel saw lines from installation to validated production.',
+      impact: [
+        { sign: '+', value: 15, unit: '%', label: 'effective production output' },
+        { sign: '−', value: 30, unit: '%', label: 'operator training time' },
+      ],
       highlights: [
-        'Commissioned and validated major CNC and Panel saw installations through complete IQ/OQ/PQ protocols, ensuring industry-compliant process control',
-        'Drove 15% improvement in effective production output by implementing disciplined RCA and CAPA methodologies across multiple production lines',
-        'Accelerated operator competency building by 30% through development of standardized SOPs, visual work instructions, and process flow maps',
-        'Established comprehensive risk management framework including DFMEA, PFMEA, and PPAP documentation for both legacy and new product launches',
-        'Partnered with Quality, Maintenance, and Supply Chain teams to reduce process variability and improve first-pass yield',
+        {
+          lead: 'Commissioned and validated CNC and panel saw installations',
+          detail: 'Full IQ/OQ/PQ, so new equipment went into production ready and integrated.',
+        },
+        {
+          lead: 'Raised effective production output 15%',
+          detail: 'Led cross-functional problem solving with DMAIC, RCA and CAPA to clear critical project risks.',
+        },
+        {
+          lead: 'Cut operator training time 30%',
+          detail: 'SOPs and standard work for scalable launches, with less variation between operators.',
+        },
+        {
+          lead: 'Stabilized processes with SPC',
+          detail: 'Capability analysis (Cpk/Ppk) and control charts to find variation and rank improvements.',
+        },
+        {
+          lead: 'Owned NPI ramp-up from process definition to release',
+          detail: 'Line balancing, work measurement and standard work, with DFMEA, PFMEA and PPAP for risk control.',
+        },
+        {
+          lead: 'Kept launches audit-ready',
+          detail: 'ISO 9001 / IATF 16949 compliance, inspection checkpoints and data-driven material disposition.',
+        },
       ],
       skills: [
         'Process Validation (IQ/OQ/PQ)',
-        'CAPA & RCA',
-        'PFMEA & DFMEA',
-        'SOP Development',
         'Equipment Commissioning',
-        'Cross-functional Leadership',
+        'SPC (Cpk/Ppk)',
+        'DMAIC, RCA & CAPA',
+        'PFMEA, DFMEA & PPAP',
+        'NPI Ramp-up',
       ],
     },
     {
@@ -309,24 +349,35 @@ export const portfolioData: PortfolioData = {
       logo: '/logos/mjb-wood.webp',
       location: 'Bristol, IN',
       period: 'Apr 2023 - Aug 2024',
-      summary:
-        'Led Lean Manufacturing transformation across CNC machining, assembly, and material handling operations, delivering breakthrough improvements in productivity, quality, and workplace safety through structured Kaizen events and CI governance.',
+      headline: 'Ran improvement projects across fabrication and assembly, and 3D-printed the fixtures that made them stick.',
+      impact: [
+        { sign: '+', value: 55, unit: '%', label: 'yield' },
+        { sign: '−', value: 25, unit: '%', label: 'waste' },
+        { sign: '−', value: 80, unit: '%', label: 'inspection time' },
+      ],
       highlights: [
-        'Achieved 55% yield improvement across 8 production cells through targeted Kaizen events, eliminating root causes of rework and scrap',
-        'Reduced material waste by 25% via process standardization and visual management implementation',
-        'Established CI governance framework including weekly KPI reviews, post-implementation audits, and sustainability checks across 3 facilities',
-        'Redesigned plant layouts with dedicated forklift traffic lanes and visual safety controls, resulting in zero safety incidents over 12 months',
-        'Conducted comprehensive warehouse-wide RFID feasibility study, projecting 40% reduction in cycle count audit time',
-        'Trained and coached 25+ operators and supervisors on Lean tools including 5S, VSM, and A3 problem-solving',
+        {
+          lead: 'Raised yield 55% and cut waste 25%',
+          detail: 'Cross-functional projects with Production, Quality and Maintenance, from scope to sustained results.',
+        },
+        {
+          lead: 'Lifted line output 15%',
+          detail: 'Line balancing, SMED changeover reduction and standard work.',
+        },
+        {
+          lead: 'Cut inspection time 80% and rework 12%',
+          detail: 'Fixtures and go/no-go gauges designed in SolidWorks and 3D-printed.',
+        },
+        {
+          lead: 'Cut lead time and cost on spare parts by up to 90%',
+          detail: '3D-printed fixtures and spare CNC and panel saw components.',
+        },
+        {
+          lead: 'Made the case for new technology',
+          detail: 'Feasibility and cost–benefit studies for automation, ERP, RFID and process upgrades.',
+        },
       ],
-      skills: [
-        'Lean Manufacturing',
-        '5S & Visual Management',
-        'Kaizen Leadership',
-        'Value Stream Mapping',
-        'Process Automation',
-        'KPI Development',
-      ],
+      skills: ['Lean Manufacturing', 'SMED', 'Line Balancing', 'Fixture & Gauge Design', 'SolidWorks', '3D Printing'],
     },
     {
       id: 'ci-lead-clio',
@@ -336,24 +387,39 @@ export const portfolioData: PortfolioData = {
       logo: '/logos/mjb-wood.webp',
       location: 'Clio, SC',
       period: 'Feb 2022 - Apr 2023',
-      summary:
-        'Served as on-site CI lead for CNC and assembly operations, establishing operating standards, performance reporting systems, and preventive maintenance protocols to drive safety, process stability, and cost transparency across the manufacturing value stream.',
+      headline: 'Set the operating standards, inspection checks and KPIs for CNC and assembly at the site.',
+      impact: [
+        { sign: '+', value: 12, unit: ' pts', label: 'on-time delivery' },
+        { sign: '+', value: 13, unit: ' pts', label: 'equipment OEE' },
+        { sign: '−', value: 10, unit: '%', label: 'unplanned downtime' },
+      ],
       highlights: [
-        'Improved on-time delivery from 78% to 90% through implementation of in-process inspection controls and real-time production tracking',
-        'Developed and deployed comprehensive production reporting dashboard, enabling data-driven prioritization of top 5 downtime drivers',
-        'Authored 40+ detailed SOPs covering machine setup, operation, changeover, and preventive maintenance procedures',
-        'Created cost models for leadership decision-making on equipment investments, staffing optimization, and outsourcing analysis',
-        'Led root cause analysis on recurring quality escapes, implementing corrective actions that reduced customer complaints by 18%',
-        'Coordinated with Maintenance to establish TPM practices, improving equipment OEE from 65% to 78%',
+        {
+          lead: 'Raised on-time delivery from 78% to 90%',
+          detail: 'In-process inspection controls and CAPA; first-pass yield went up too.',
+        },
+        {
+          lead: 'Raised equipment OEE from 65% to 78%',
+          detail: 'TPM practices set up with Maintenance, guided by a production tracking dashboard.',
+        },
+        {
+          lead: 'Cut unplanned downtime 10%',
+          detail: 'Preventive maintenance planning for 7 assets across 2 lines.',
+        },
+        {
+          lead: 'Wrote 30+ SOPs and work instructions',
+          detail: 'Machine operation, maintenance, material handling and safety.',
+        },
+        {
+          lead: 'Built a CI culture on the floor',
+          detail: 'Coached operators, technicians and engineers in Lean; ran Kaizen events and value stream mapping.',
+        },
+        {
+          lead: 'Gave leadership the numbers',
+          detail: 'Cost models and downtime analyses to set improvement priorities.',
+        },
       ],
-      skills: [
-        'CI Leadership',
-        'KPI Development & Tracking',
-        'TPM & Maintenance Planning',
-        'Cost Modeling',
-        'SOP Authoring',
-        'Data Analytics',
-      ],
+      skills: ['CI Leadership', 'KPI Development', 'TPM & Preventive Maintenance', 'Kaizen & VSM', 'SOP Authoring', 'Cost Modeling'],
     },
     {
       id: 'quality-aluminum',
@@ -363,15 +429,26 @@ export const portfolioData: PortfolioData = {
       logo: '/logos/quality-aluminum.webp',
       location: 'Hastings, MI',
       period: 'Oct 2021 - Feb 2022',
-      summary:
-        'Delivered high-impact process improvement project focused on eliminating equipment downtime and establishing operational standards for aluminum roofing sheet manufacturing operations.',
-      highlights: [
-        'Reduced machine downtime by 60% (from 120 to 48 minutes per shift) through complete redesign of coil feeding mechanism',
-        'Documented and implemented continuous supply standard, eliminating material starvation as a production constraint',
-        'Collaborated with Maintenance and Operations to validate design changes and ensure sustained performance',
-        'Created visual management boards to track downtime root causes and improvement progress',
+      headline: 'Found why the sheet-metal forming line kept stopping, and redesigned the fix.',
+      impact: [
+        { sign: '−', value: 60, unit: '%', label: 'machine downtime' },
+        { value: 72, unit: ' min', label: 'less downtime every shift' },
       ],
-      skills: ['Downtime Reduction', 'Process Redesign', 'Standard Work Documentation', 'Cross-functional Collaboration'],
+      highlights: [
+        {
+          lead: 'Cut machine downtime 60%, from 120 to 48 minutes a shift',
+          detail: 'Root cause analysis on sheet-metal forming led to a redesigned coil feeding mechanism.',
+        },
+        {
+          lead: 'Ended material starvation on the line',
+          detail: 'A documented continuous-supply standard, validated with Maintenance and Operations.',
+        },
+        {
+          lead: 'Built plant layouts and performance dashboards',
+          detail: 'AutoCAD layouts and Tableau dashboards for production and quality decisions.',
+        },
+      ],
+      skills: ['Root Cause Analysis', 'Process Redesign', 'Downtime Reduction', 'AutoCAD', 'Tableau'],
     },
     {
       id: 'drdo-research',
@@ -382,15 +459,30 @@ export const portfolioData: PortfolioData = {
       location: 'Bangalore, India',
       period: 'Jan 2018 - Apr 2018',
       certificate: '/certificates/drdo-certificate.webp',
-      summary:
-        'Conducted advanced computational research on gear mesh stiffness modeling for gas turbine applications, developing optimized simulation methods to support design validation and performance prediction.',
-      highlights: [
-        'Developed and validated MATLAB-based analytical models for time-varying gear mesh stiffness in spur and helical gear systems',
-        'Created ANSYS FEA simulation framework for gear tooth contact analysis under dynamic loading conditions',
-        'Achieved 80% reduction in computation time while maintaining accuracy within 10% error margin compared to experimental data',
-        'Presented research findings to senior scientists and contributed to technical documentation for future turbine design programs',
+      headline: 'Built faster gear stiffness models for gas turbine research.',
+      impact: [
+        { sign: '−', value: 80, unit: '%', label: 'computation time' },
+        { sign: '≤', value: 10, unit: '%', label: 'error against experiments' },
       ],
-      skills: ['MATLAB Programming', 'ANSYS FEA', 'Computational Modeling', 'Research & Analysis', 'Technical Documentation'],
+      highlights: [
+        {
+          lead: 'Cut computation time 80%',
+          detail: 'Gear mesh stiffness models built in MATLAB and ANSYS.',
+        },
+        {
+          lead: 'Kept results within 10% of experimental data',
+          detail: 'Time-varying mesh stiffness for spur and helical gears, validated against tests.',
+        },
+        {
+          lead: 'Simulated gear tooth contact in ANSYS',
+          detail: 'Contact analysis under dynamic loading.',
+        },
+        {
+          lead: 'Presented findings to senior scientists',
+          detail: 'Contributed to technical documentation for future turbine design programs.',
+        },
+      ],
+      skills: ['MATLAB', 'ANSYS FEA', 'Gear Mesh Stiffness', 'Computational Modeling', 'Technical Documentation'],
     },
     {
       id: 'ford',
@@ -401,15 +493,26 @@ export const portfolioData: PortfolioData = {
       location: 'Chennai, India',
       period: '2017',
       certificate: '/certificates/ford-certificate.webp',
-      summary:
-        'Gained foundational exposure to world-class automotive manufacturing operations, observing safety protocols, quality systems, and continuous improvement practices in a high-volume production environment.',
+      headline: 'First look at high-volume car production: documentation, inspection and Kaizen.',
       highlights: [
-        'Supported manufacturing documentation and work instruction updates for assembly line operations',
-        'Participated in quality inspection processes and learned GD&T principles for component verification',
-        'Observed Kaizen events and lean manufacturing practices in action on the production floor',
-        'Collaborated with production engineers to understand process flow and capacity planning concepts',
+        {
+          lead: 'Updated work instructions for assembly operations',
+          detail: 'Manufacturing documentation for the line.',
+        },
+        {
+          lead: 'Took part in quality inspection',
+          detail: 'Learned GD&T for component verification.',
+        },
+        {
+          lead: 'Saw Kaizen and lean practice on the floor',
+          detail: 'Improvement events in a safety-critical production environment.',
+        },
+        {
+          lead: 'Learned process flow and capacity planning',
+          detail: 'Worked alongside production engineers.',
+        },
       ],
-      skills: ['Manufacturing Operations', 'Quality Inspection', 'Technical Documentation', 'Kaizen Observation', 'GD&T Basics'],
+      skills: ['Manufacturing Operations', 'Quality Inspection', 'Technical Documentation', 'Kaizen', 'GD&T'],
     },
   ],
   siteCredit: { name: 'Vinay Shasi', url: 'https://www.linkedin.com/in/vshasiofficial' },
@@ -426,3 +529,6 @@ export const shortYears = (period: string) => {
 };
 
 export const roleAnchor = (roleId: string) => `role-${roleId}`;
+
+/** "+55%", "−30%", "72 min" */
+export const formatImpact = ({ sign, value, unit }: Impact, shown = value) => `${sign ?? ''}${shown}${unit}`;

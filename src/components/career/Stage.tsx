@@ -7,12 +7,13 @@ import { useStageInput } from '@/hooks/useStageInput';
 import { useTilt } from '@/hooks/useTilt';
 import { scrollToId, SPREAD_QUERY } from '@/lib/layout';
 import { motion, useStage } from '@/state/stage';
+import { CountUp } from './CountUp';
 import { StageBoundary } from './StageBoundary';
 
 const loadStageCanvas = () => import('@/three/StageCanvas');
 /** Pixels at the top/bottom of the stage covered by the caption and the progress bar. */
-const SPREAD_INSETS = { top: 72, bottom: 84 };
-const PHONE_INSETS = { top: 22, bottom: 34 };
+const SPREAD_INSETS = { top: 104, bottom: 84 };
+const PHONE_INSETS = { top: 40, bottom: 34 };
 const StageCanvas = lazy(loadStageCanvas);
 const roles = portfolioData.roles;
 
@@ -40,6 +41,7 @@ export function Stage({ stageRef }: { stageRef: RefObject<HTMLDivElement | null>
   const hasInteracted = useStage((s) => s.hasInteracted);
   const role = roles[activeIndex];
   const model = models[role.model];
+  const headlineResult = role.impact?.[0];
   const spread = useMediaQuery(SPREAD_QUERY);
   const { tilt, toggle } = useTilt();
 
@@ -108,13 +110,23 @@ export function Stage({ stageRef }: { stageRef: RefObject<HTMLDivElement | null>
 
       <div className="cell-marks" aria-hidden="true" />
 
-      <div className="pointer-events-none absolute top-0 left-0 max-w-[70%] px-[1.6rem] pt-[1.15rem] spread:px-9 spread:pt-8">
-        <p className="text-[0.9rem] leading-tight font-[650] [font-stretch:108%]" aria-live="polite">
-          {model.name}
-        </p>
+      <div className="stage-caption pointer-events-none absolute top-0 left-0 max-w-[72%] pt-[1.3rem] pr-4 pl-[2rem] spread:pt-[2.4rem] spread:pl-[2.9rem]">
+        {/* The role's headline result rides along with the model, so it stays in view while reading. */}
+        <div aria-live="polite">
+          {headlineResult ? (
+            <p className="stage-kpi">
+              <span className="stage-kpi-value">
+                <CountUp key={role.id} impact={headlineResult} />
+              </span>
+              <span className="stage-kpi-label">{headlineResult.label}</span>
+            </p>
+          ) : (
+            <p className="text-[0.9rem] leading-tight font-[650] [font-stretch:108%]">{role.title}</p>
+          )}
+        </div>
         {spread && (
-          <p className="stage-credit pointer-events-auto t-tiny mt-1 text-steel">
-            Model by{' '}
+          <p className="stage-credit pointer-events-auto t-tiny mt-2 text-steel">
+            {model.name} by{' '}
             <a href={model.credit.sourceUrl} target="_blank" rel="noopener" className="link">
               {model.credit.author}
             </a>
@@ -190,7 +202,7 @@ function StageStatus({ webgl, optedIn, onOptIn, loading, failed, waiting }: Stag
   else if (!optedIn)
     content = (
       <button type="button" onClick={onOptIn} className="btn btn-sm btn-line pointer-events-auto bg-panel">
-        Load 3D models (about 6.7 MB)
+        Load 3D models (about 7 MB)
       </button>
     );
   else if (failed) content = <p>This model didn’t load. The role details are below.</p>;

@@ -1,20 +1,30 @@
 import { Calendar, MapPin } from 'lucide-react';
+import { useRef } from 'react';
 import { models } from '@/data/models';
 import { formatPeriod, roleAnchor, type CareerRole, type Project } from '@/data/portfolioData';
+import { useSeen } from '@/hooks/useSeen';
 import { CertificateDialog } from './CertificateDialog';
+import { ImpactReadout } from './ImpactReadout';
 
 interface ChapterProps {
   role: CareerRole;
   project?: Project;
 }
 
-/** One role: everything about it on one scroll, no tabs. */
+/**
+ * One role, written to be skimmed: a one-line headline, the results set big,
+ * then achievements that lead with what changed. Each lead gets underlined in
+ * safety yellow as it scrolls into view, so a glance down the page picks up
+ * the story.
+ */
 export function Chapter({ role, project }: ChapterProps) {
   const titleId = `${role.id}-title`;
   const model = models[role.model];
+  const ref = useRef<HTMLLIElement>(null);
+  useSeen(ref, '[data-lead]');
 
   return (
-    <li id={roleAnchor(role.id)} data-chapter className="chapter" aria-labelledby={titleId}>
+    <li ref={ref} id={roleAnchor(role.id)} data-chapter className="chapter" aria-labelledby={titleId}>
       <header className="flex items-start gap-4">
         {role.logo && (
           <div className="logo-tile size-14 p-1.5">
@@ -51,29 +61,29 @@ export function Chapter({ role, project }: ChapterProps) {
         )}
       </ul>
 
-      <p className="measure mt-5">{role.summary}</p>
+      <p className="role-headline measure mt-5">{role.headline}</p>
 
-      {project && (
-        <div className="measure mt-6 rounded-lg border border-rule bg-panel px-4 py-4">
-          <p className="t-tiny font-[560] text-steel">{project.category} project</p>
-          <p className="t-h4 mt-1">{project.title}</p>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {project.metrics.map((metric) => (
-              <li key={metric} className="rounded bg-concrete px-2 py-1 text-[0.85rem] font-[620]">
-                {metric}
-              </li>
-            ))}
-          </ul>
-          <p className="t-small mt-3 text-steel">{project.technologies.join(', ')}</p>
-        </div>
-      )}
+      {role.impact && <ImpactReadout impact={role.impact} />}
 
-      <h4 className="t-h4 mt-8">Key achievements</h4>
-      <ul className="ticks measure mt-3 space-y-2.5">
-        {role.highlights.map((highlight) => (
-          <li key={highlight}>{highlight}</li>
+      <h4 className="t-h4 mt-9">Key achievements</h4>
+      <ul className="achievements measure mt-4">
+        {role.highlights.map(({ lead, detail }) => (
+          <li key={lead} data-lead>
+            <p>
+              <strong className="lead">{lead}</strong>
+            </p>
+            {detail && <p className="detail">{detail}</p>}
+          </li>
         ))}
       </ul>
+
+      {project && (
+        <div className="measure mt-8 rounded-lg border border-rule bg-panel px-4 py-4">
+          <p className="t-tiny font-[560] text-steel">{project.category} project</p>
+          <p className="t-h4 mt-1">{project.title}</p>
+          <p className="t-small mt-2 text-steel">{project.technologies.join(', ')}</p>
+        </div>
+      )}
 
       <h4 className="t-h4 mt-8">Skills applied</h4>
       <ul className="mt-3 flex flex-wrap gap-2">

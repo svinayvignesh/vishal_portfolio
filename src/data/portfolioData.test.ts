@@ -59,4 +59,12 @@ describe('portfolio data', () => {
       }
     }
   });
+
+  it('keeps every role skimmable: a headline, at most three results, a lead on each achievement', () => {
+    for (const role of roles) {
+      expect(role.headline.length, role.id).toBeGreaterThan(0);
+      expect(role.impact?.length ?? 0, role.id).toBeLessThanOrEqual(3);
+      for (const highlight of role.highlights) expect(highlight.lead.length, role.id).toBeGreaterThan(0);
+    }
+  });
 });

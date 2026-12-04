@@ -30,6 +30,7 @@ npm run lint
 All text lives in [`src/data/portfolioData.ts`](src/data/portfolioData.ts): personal details, results board, roles, projects, skills, education and certifications.
 
 - **Add a role:** add an entry to `roles` (newest first) and give it a `model` id from [`src/data/models.ts`](src/data/models.ts). Each model can be used by one role.
+- **Write roles to be skimmed:** `headline` is the one line someone takes in at a glance; `impact` holds up to three results shown big (they count up as they come into view, and the first one also rides on the 3D stage); each of the `highlights` starts with a short `lead` that says what changed (it gets underlined in yellow as it scrolls in) and a `detail` that says how. The role facts follow the résumé in `public/resume.pdf`.
 - **Featured project:** a project appears inside the role whose id matches its `roleId`.
 - **Results board:** entries in `results` link to a role by `roleId`. Give `before` and `after` only when both numbers are known.
 - `npm test` checks that ids line up and every referenced file exists in `public/`.

@@ -39,13 +39,15 @@ const MODELS = {
     simplify: { ratio: 0.15, error: 0.002 },
     compress: 'draco',
   },
-  turbine: { source: 'turbine-transformed.glb', simplify: { ratio: 0.3, error: 0.001 }, compress: 'draco' },
+  // Not simplified: its fan blades are thin, and simplifying collapsed some of them.
+  turbine: { source: 'turbine-transformed.glb', simplify: null, compress: 'draco' },
   truck: {
     source: 'ford_f150_raptor-transformed.glb',
     simplify: { ratio: 0.35, error: 0.001 },
     compress: 'draco',
     // Thirty small textures (badges, lights, tyres); 512 px is plenty at stage size.
     maxTexture: 512,
+    oneBlackPaint: /^PaletteMaterial/,
   },
 };
 
@@ -130,6 +132,41 @@ function trimMorphAnimation({ until, every }) {
 }
 
 /**
+ * The truck's black paint came in two finishes: some body panels metallic
+ * black, others plain black. Under studio light they read as different colours
+ * (one door stood out). Give every near-black swatch of its palette textures
+ * the same non-metallic finish; the site adds a clear coat on top.
+ */
+function oneBlackPaint(materialName) {
+  return async (doc) => {
+    const decode = (texture) =>
+      sharp(Buffer.from(texture.getImage())).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    for (const material of doc.getRoot().listMaterials()) {
+      if (!materialName.test(material.getName())) continue;
+      const base = material.getBaseColorTexture();
+      const mr = material.getMetallicRoughnessTexture();
+      if (!base || !mr) continue;
+      const [color, finish] = await Promise.all([decode(base), decode(mr)]);
+      const pixels = Buffer.from(finish.data);
+      const { width, height } = finish.info;
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const cx = Math.floor((x * color.info.width) / width);
+          const cy = Math.floor((y * color.info.height) / height);
+          const c = (cy * color.info.width + cx) * 4;
+          // glTF packs metalness in the blue channel.
+          if (Math.max(color.data[c], color.data[c + 1], color.data[c + 2]) <= 16) pixels[(y * width + x) * 4 + 2] = 0;
+        }
+      }
+      const png = await sharp(pixels, { raw: { width, height, channels: 4 } }).png().toBuffer();
+      material.setMetallicRoughnessTexture(
+        doc.createTexture(`${mr.getName()}-paint`).setImage(new Uint8Array(png)).setMimeType('image/png'),
+      );
+    }
+  };
+}
+
+/**
  * Meshopt compression, as functions.meshopt({ level: 'medium' }) does it, except
  * that morph-target normals stay full precision. Quantizing them stores each
  * component in [-1, 1], but a part that flips over (the folder cover opening)
@@ -159,6 +196,7 @@ for (const [id, config] of Object.entries(MODELS)) {
   const { dedup, weld, simplify, textureCompress, prune, draco } = functions;
   const steps = [dedup()];
   if (config.trimMorphAnimation) steps.push(trimMorphAnimation(config.trimMorphAnimation));
+  if (config.oneBlackPaint) steps.push(oneBlackPaint(config.oneBlackPaint));
   if (config.simplify) {
     steps.push(weld(), simplify({ simplifier: MeshoptSimplifier, ...config.simplify }));
   }

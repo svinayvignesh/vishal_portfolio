@@ -1,4 +1,10 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source(none);
+
+/* Scan only source code for class names. Left to auto-detect, Tailwind v4 reads every
+   file in the repo, including the ~220 MB of source models in models-src/, and the
+   build runs out of memory on Vercel. */
+@source './**/*.{ts,tsx}';
+@source '../index.html';
 
 /* Archivo (SIL Open Font License, see public/fonts/OFL-Archivo.txt), trimmed to
    Latin, weights 400–800 and widths 100–125%. Preloaded in index.html. */

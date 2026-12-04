@@ -752,7 +752,7 @@ body {
 .hero {
   position: relative;
   isolation: isolate;
-  /* clip, unlike hidden, lets the portrait stick on short two-page screens. */
+  /* On phones the pinion runs off the right edge of the screen. */
   overflow: clip;
   padding-block: 3.5rem 3.5rem;
   background:
@@ -873,6 +873,9 @@ body {
 
 @media (orientation: landscape) and (min-width: 560px) {
   .hero {
+    /* The drawing fits inside the page here, and the portrait can be sticky, which
+       must have no clipping ancestor (see .has-sheet). */
+    overflow: visible;
     padding-block: 4rem 5rem;
     background:
       radial-gradient(38% 62% at 26% 50%, rgb(52 84 128 / 0.32), transparent 72%),
@@ -959,11 +962,11 @@ body {
 
 /* ---------- Section sheets: each section has its own drawing ---------- */
 
+/* No overflow clipping here: Safari moves a sticky element (the 3D stage) on the main
+   thread, a frame late, when any ancestor clips overflow, and it shakes while
+   scrolling (WebKit bug 247130). The drawings stay inside the page instead. */
 .has-sheet {
   position: relative;
-  isolation: isolate;
-  /* Drawings bleed off the page edge. clip, unlike hidden, keeps position: sticky working. */
-  overflow-x: clip;
 }
 
 .sheet {
@@ -971,17 +974,18 @@ body {
   position: absolute;
   z-index: -1;
   top: 0.9rem;
-  right: -0.5rem;
+  right: 0;
   width: var(--sheet-w);
   color: var(--drawing-ink);
   pointer-events: none;
 }
 
-/* A patch of drafting grid under each drawing, fading out at its edges. */
+/* A patch of drafting grid under each drawing, fading out at its edges (not past
+   the right edge, which can be the edge of the screen). */
 .sheet::before {
   content: '';
   position: absolute;
-  inset: -2.5rem -3rem;
+  inset: -2.5rem 0 -2.5rem -3rem;
   z-index: -1;
   background: var(--grid);
   mask-image: radial-gradient(closest-side, black 35%, transparent);

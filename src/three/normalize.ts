@@ -66,7 +66,7 @@ export interface Normalization {
   depth: number;
   /**
    * Where the model stands at rest, relative to the normalised centre. The
-   * contact shadow uses it: a folder that opens later shouldn't cast a shadow
+   * contact shadow uses it: a part that moves out later shouldn't cast a shadow
    * where its cover will be.
    */
   footprint: { x: number; z: number; width: number; depth: number };

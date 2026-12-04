@@ -2,7 +2,8 @@
 /**
  * Measures each web model once, ahead of time, and writes the results to
  * src/data/modelFraming.ts: size, centre and rest footprint, allowing for the
- * poses the model moves through (the folder opening, the printer lid lifting).
+ * poses the model moves through (the router's gantry running down the table,
+ * the press ram coming down, the printer lid lifting).
  * The stage reads these numbers instead of scanning hundreds of thousands of
  * vertices in the browser every time a model appears.
  *
@@ -70,7 +71,7 @@ try {
     const gltf = await new Promise((resolve, reject) => new GLTFLoader().parse(buffer, '', resolve, reject));
 
     const pose = models[id].view.pose;
-    const n = measureModel(gltf.scene, pose, extremePosesFor(id, gltf.animations));
+    const n = measureModel(gltf.scene, pose, extremePosesFor(id));
     entries.push(
       `  ${id}: {\n` +
         `    pose: [${pose.join(', ')}],\n` +

@@ -2,13 +2,13 @@
 // points at one of these by id. To swap a model, drop a new .glb into
 // src/assets/models (see `npm run models`) and update its entry here.
 import cncUrl from '@/assets/models/cnc.glb?url';
-import folderUrl from '@/assets/models/folder.glb?url';
-import furnaceUrl from '@/assets/models/furnace.glb?url';
+import pressUrl from '@/assets/models/press.glb?url';
 import printerUrl from '@/assets/models/printer.glb?url';
+import routerUrl from '@/assets/models/router.glb?url';
 import truckUrl from '@/assets/models/truck.glb?url';
 import turbineUrl from '@/assets/models/turbine.glb?url';
 
-export type ModelId = 'folder' | 'printer' | 'cnc' | 'furnace' | 'turbine' | 'truck';
+export type ModelId = 'router' | 'printer' | 'cnc' | 'press' | 'turbine' | 'truck';
 
 export interface ModelCredit {
   title: string;
@@ -51,19 +51,19 @@ export interface StageModel {
 }
 
 export const models: Record<ModelId, StageModel> = {
-  folder: {
-    id: 'folder',
-    name: 'Document file folder',
-    url: folderUrl,
+  router: {
+    id: 'router',
+    name: 'CNC router',
+    url: routerUrl,
     credit: {
-      title: 'Document File Folder',
-      author: 'Kami Rapacz',
-      authorUrl: 'https://sketchfab.com/kuroderuta',
-      sourceUrl: 'https://sketchfab.com/3d-models/document-file-folder-11390179bba7462484d344e2fe22c703',
+      title: 'CRP4896 Pro CNC Router',
+      author: 'MichaelDot',
+      authorUrl: 'https://sketchfab.com/michael.woodrum',
+      sourceUrl: 'https://sketchfab.com/3d-models/crp4896-pro-cnc-router-4fa009e6fade40ceb6b056105f1188ec',
       license: 'CC BY 4.0',
       licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
     },
-    view: { pose: [0, 0, 0], yaw: -0.35, elevation: 0.85, zoom: 1.3, sweep: 0.5 },
+    view: { pose: [0, 0, 0], yaw: 0.95, elevation: 0.55, zoom: 1.45, sweep: 0.45 },
   },
   printer: {
     id: 'printer',
@@ -93,19 +93,19 @@ export const models: Record<ModelId, StageModel> = {
     },
     view: { pose: [0, 0, 0], yaw: 0.35, elevation: 0.24, zoom: 1.05, sweep: 0.8 },
   },
-  furnace: {
-    id: 'furnace',
-    name: 'Gas aluminum furnace',
-    url: furnaceUrl,
+  press: {
+    id: 'press',
+    name: 'Hydraulic press',
+    url: pressUrl,
     credit: {
-      title: 'Schaefer Gas Aluminum Furnace',
-      author: 'The Schaefer Group',
-      authorUrl: 'https://sketchfab.com/schaefergroup',
-      sourceUrl: 'https://sketchfab.com/3d-models/schaefer-gas-aluminum-furnace-1ff6be358af648e9aa94de221bad73aa',
-      license: 'CC BY-NC-ND 4.0',
-      licenseUrl: 'https://creativecommons.org/licenses/by-nc-nd/4.0/',
+      title: 'Hydraulic Press',
+      author: 'Scarecrow_original',
+      authorUrl: 'https://sketchfab.com/Scarecrow_original',
+      sourceUrl: 'https://sketchfab.com/3d-models/hydraulic-press-0998c9054c3b4c7b9b1f6cf2f2b40d45',
+      license: 'CC BY 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
     },
-    view: { pose: [0, 0, 0], yaw: 0.6, elevation: 0.3, zoom: 1.1, sweep: 0.8 },
+    view: { pose: [0, 0, 0], yaw: 0.45, elevation: 0.22, zoom: 1.1, sweep: 0.6 },
   },
   turbine: {
     id: 'turbine',

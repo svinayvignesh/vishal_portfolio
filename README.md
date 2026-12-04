@@ -20,7 +20,7 @@ npm run lint
 
 - **One scroll, no tabs.** Hero → results → experience → skills → about → education → contact.
 - **Drawing set.** The page reads like a set of engineering drawings. The landing portrait sits in the hub of a spur gear (it and its pinion turn in mesh as you scroll, where the browser supports scroll-driven animations). Every other section has its own line drawing on a patch of drafting grid, always beside the heading and never behind body text: a control chart (results), a flow process chart (experience), a value stream map (skills), a bracket in third-angle projection (about), a stress–strain curve (education) and a bolted joint (contact). They live in [`src/components/SectionDrawing.tsx`](src/components/SectionDrawing.tsx); placement per layout is the `.sheet-*` rules in `src/styles.css`.
-- **Experience stage.** While a role is on screen, its model sits on the stage. Moving to another role slides the next model in like parts on a conveyor. Scrolling through a role drives its animation (folder opens, printer lid lifts, CNC work light, furnace heat, turbine spools up, truck headlights). Drag sideways or use the arrow keys to turn a model; vertical swipes still scroll the page.
+- **Experience stage.** While a role is on screen, its model sits on the stage. Moving to another role slides the next model in like parts on a conveyor. Scrolling through a role drives its animation (router gantry runs down the table, printer lid lifts, CNC work light, press ram comes down, turbine spools up, truck headlights). Drag sideways or use the arrow keys to turn a model; vertical swipes still scroll the page.
 - **Phones (priority).** The stage is a band pinned under the top bar and the role text scrolls beneath it. Nothing blocks the first paint: no loading screen and no motion-permission prompt. Tilt control is an opt-in button on the stage.
 - **Two-page layout.** Landscape screens 560 px and wider (laptops, tablets, landscape phones, iPhone Duo unfolded) show the stage as the left page and the text as the right page. The gutter sits on the centre line, which is where iPhone Duo folds, so no text lands on the crease.
 - **iPhone Duo.** Folded (382 px wide) uses the phone layout. Unfolded in landscape (951 px) uses the two-page layout. If Safari's experimental Viewport Segments API is turned on (Settings › Apps › Safari › Advanced › Feature Flags), the pages snap to the real fold, and in the half-folded "laptop" pose the stage fills the top half.
@@ -42,10 +42,22 @@ All text lives in [`src/data/portfolioData.ts`](src/data/portfolioData.ts): pers
 | Folder | What's in it |
 | --- | --- |
 | `models-src/originals/` | Original Sketchfab downloads. Not deployed. |
-| `models-src/transformed/` | gltfjsx `--transform` versions the previous site used. |
+| `models-src/transformed/` | Sources for the web versions: gltfjsx `--transform` versions the previous site used, plus the router and press prepared by `scripts/prepare-models.mjs`. |
+| `models-src/downloads/` | Large downloads `prepare-models.mjs` works from. Not in git. |
 | `src/assets/models/` | Web versions the site loads (built from `transformed/`). |
 
-`npm run models` rebuilds the web versions: it simplifies dense meshes, re-encodes textures as WebP (≤1024 px), and compresses geometry with Draco. The folder is the exception: its opening is baked as one morph target per frame, so the script keeps only the part the site plays (every third frame of the first 3.5 s) and uses Meshopt, leaving the morph normals at full precision (quantized, the cover's inside rendered black). The tools aren't site dependencies; the script prints the one-line install command if they're missing. The Draco decoder is self-hosted in `public/draco/`, so no third-party CDN is used.
+| Role | Model | Scroll animation |
+| --- | --- | --- |
+| Production Engineer, MJB Wood Group | CNC router ("CRP4896 Pro CNC Router" by MichaelDot, CC BY 4.0) | The gantry runs down the table while the spindle swings across it. |
+| Continuous Improvement Engineer, MJB Wood Group | Resin 3D printer | The UV lid lifts. |
+| Continuous Improvement Lead, Clio | CNC machine | The work light comes on. |
+| Continuous Improvement Intern, Quality Aluminum Products | Hydraulic press ("Hydraulic Press" by Scarecrow_original, CC BY 4.0) | The ram comes down onto a sheet of aluminium. |
+| Research Assistant, DRDO | Gas turbine | It spools up. |
+| Manufacturing Intern, Ford | F-150 Raptor | The headlights come on. |
+
+The router and the press replaced a document folder and an aluminium furnace (Dec 2026), which fitted those roles less well; their sources are still in `models-src/` and their site code is in git history. Both new models come from Objaverse, which mirrors Creative Commons models from Sketchfab on Hugging Face, so they can be downloaded without a Sketchfab account. `npm run models:prepare` downloads them into `models-src/downloads/` and writes their sources: it regroups the router's 1,590 CAD parts into the three assemblies that move, squares it to the axes, swaps its spoilboard for a plain slab and pre-simplifies it (the 124 MB original is over GitHub's file size limit), and lengthens the press ram and lays a sheet on its anvil.
+
+`npm run models` rebuilds the web versions: it simplifies dense meshes, re-encodes textures as WebP (≤1024 px), and compresses geometry with Draco. The tools aren't site dependencies; the script prints the one-line install command if they're missing. The Draco decoder is self-hosted in `public/draco/`, so no third-party CDN is used.
 
 It then runs `scripts/measure-models.mjs`, which measures each model once (size, centre, footprint, allowing for the poses it animates through) and writes [`src/data/modelFraming.ts`](src/data/modelFraming.ts), so the browser never has to scan a model's vertices. Re-run `npm run models` after replacing a model or changing its `view.pose`; `npm test` fails if the framing is out of date.
 
@@ -55,7 +67,7 @@ The stage is a dark photo studio built in code ([`src/three/StudioLights.tsx`](s
 
 Keeping it smooth:
 - **Models are warmed up before they come on stage** ([`src/three/registry.ts`](src/three/registry.ts)): the next and previous roles' models are downloaded, their shaders compiled in the background and their textures uploaded while you read the current role. Compiling a shader on first draw froze the page for about 160 ms per material on a Mac.
-- **The set of lights never changes.** Adding or removing a light makes three.js recompile every material in the scene, so per-model lighting effects (the CNC's work light, the furnace's heat) drive one accent light that is always there ([`src/three/accent.ts`](src/three/accent.ts)).
+- **The set of lights never changes.** Adding or removing a light makes three.js recompile every material in the scene, so per-model lighting effects (the CNC's work light) drive one accent light that is always there ([`src/three/accent.ts`](src/three/accent.ts)).
 
 ## Deploying
 
@@ -84,8 +96,8 @@ scripts/                 optimize-models.mjs
 
 - [CNC Machine](https://sketchfab.com/3d-models/cnc-machine-af387e70d78a4ba4886af58dd7aec96b) by [Khushbushah](https://sketchfab.com/Khushbushah), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - [Ford F150 Raptor](https://sketchfab.com/3d-models/ford-f150-raptor-5bde9684bf6d40e0902ee8e482ad1063) by [Outlaw Games™](https://sketchfab.com/Outlaw_Games), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)
-- [Schaefer Gas Aluminum Furnace](https://sketchfab.com/3d-models/schaefer-gas-aluminum-furnace-1ff6be358af648e9aa94de221bad73aa) by [The Schaefer Group](https://sketchfab.com/schaefergroup), [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/)
-- [Document File Folder](https://sketchfab.com/3d-models/document-file-folder-11390179bba7462484d344e2fe22c703) by [Kami Rapacz](https://sketchfab.com/kuroderuta), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- [CRP4896 Pro CNC Router](https://sketchfab.com/3d-models/crp4896-pro-cnc-router-4fa009e6fade40ceb6b056105f1188ec) by [MichaelDot](https://sketchfab.com/michael.woodrum), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (regrouped, spoilboard replaced with a plain slab)
+- [Hydraulic Press](https://sketchfab.com/3d-models/hydraulic-press-0998c9054c3b4c7b9b1f6cf2f2b40d45) by [Scarecrow_original](https://sketchfab.com/Scarecrow_original), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (ram lengthened, aluminium sheet added)
 - [Resin 3D Printer](https://sketchfab.com/3d-models/resin-3d-printer-b77b9c1c4c1b4a35a867beebeac5de60) by [YouniqueĪdeaStudio](https://sketchfab.com/sinnervoncrawsz), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - [Turbine-01](https://sketchfab.com/3d-models/turbine-01-e03a3c7ce147460e948f56573d1fdf87) by [Karan.Dhindsa](https://sketchfab.com/Karan.Dhindsa), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 

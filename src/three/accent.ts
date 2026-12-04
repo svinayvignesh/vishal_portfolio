@@ -2,7 +2,7 @@ import { Color, Vector3 } from 'three';
 
 /**
  * One extra light that is always in the studio, off unless the model on stage
- * asks for it (the CNC's work light, the furnace's heat). Models used to bring
+ * asks for it (the CNC's work light). Models used to bring
  * their own lights, but adding or removing a light makes three.js recompile
  * every material in the scene, which froze the page on each model change.
  */

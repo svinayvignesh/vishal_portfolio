@@ -1,10 +1,15 @@
+import { useRef, type CSSProperties } from 'react';
 import { ExternalLink, FileText } from 'lucide-react';
 import { portfolioData, formatPeriod, type Certification } from '@/data/portfolioData';
+import { useSeen } from '@/hooks/useSeen';
 import { SectionDrawing } from './SectionDrawing';
 
 const { education, certifications } = portfolioData;
 
 export function Education() {
+  const wall = useRef<HTMLUListElement>(null);
+  useSeen(wall, '.cert');
+
   return (
     <section id="education" aria-labelledby="education-title" className="section has-sheet border-t border-rule">
       <SectionDrawing kind="education" />
@@ -41,9 +46,9 @@ export function Education() {
           </div>
           <div id="certifications" className="scroll-mt-[calc(var(--bar-h)+1.5rem)]">
             <h3 className="t-h4">Certifications</h3>
-            <ul className="mt-4 divide-y divide-rule border-y border-rule">
-              {certifications.map((cert) => (
-                <CertificationRow key={cert.name} cert={cert} />
+            <ul ref={wall} className="cert-wall">
+              {certifications.map((cert, i) => (
+                <CertificationSeal key={cert.name} cert={cert} index={i} />
               ))}
             </ul>
           </div>
@@ -53,32 +58,51 @@ export function Education() {
   );
 }
 
-function CertificationRow({ cert }: { cert: Certification }) {
+/** Points round a rosette: alternate outer and inner radii, like a certificate seal's edge. */
+const ROSETTE = Array.from({ length: 48 }, (_, k) => {
+  const r = k % 2 ? 44.5 : 48;
+  const a = (k * Math.PI) / 24;
+  return `${(50 + r * Math.cos(a)).toFixed(2)},${(50 + r * Math.sin(a)).toFixed(2)}`;
+}).join(' ');
+
+/** A certification as a seal with its acronym, then the name, issuer and the proof. */
+function CertificationSeal({ cert, index }: { cert: Certification; index: number }) {
   const isPdf = cert.link?.endsWith('.pdf');
+  const issued = [cert.issuer, cert.issueDate].filter(Boolean).join(', ');
+  const markSize = cert.mark.length <= 3 ? 25 : cert.mark.length <= 4 ? 19.5 : cert.mark.length <= 5 ? 16 : 14.5;
+  const body = (
+    <>
+      <svg className="cert-seal drawing" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+        <polygon points={ROSETTE} className="cert-seal-edge" />
+        <circle cx={50} cy={50} r={36} className="cert-seal-ring" />
+        <circle cx={50} cy={50} r={32.5} className="cert-seal-ring thin" />
+        <text x={50} y={51} textAnchor="middle" dominantBaseline="central" fontSize={markSize} className="cert-seal-mark">
+          {cert.mark}
+        </text>
+      </svg>
+      <span className="cert-name">{cert.name}</span>
+      {issued && <span className="cert-issuer">{issued}</span>}
+      <span className="cert-proof">
+        {cert.link ? (
+          <>
+            {isPdf ? <FileText size={14} aria-hidden="true" /> : <ExternalLink size={14} aria-hidden="true" />}
+            {isPdf ? 'Certificate (PDF)' : 'Credly badge'}
+          </>
+        ) : (
+          cert.credentialId && `Credential ${cert.credentialId}`
+        )}
+      </span>
+    </>
+  );
+
   return (
-    <li className="py-3.5">
+    <li className="cert" data-featured={cert.featured ? '' : undefined} style={{ '--i': index } as CSSProperties}>
       {cert.link ? (
-        <a
-          href={cert.link}
-          target="_blank"
-          rel="noopener"
-          className="group flex items-center justify-between gap-4 font-[580]"
-        >
-          <span className="group-hover:underline group-hover:underline-offset-4">{cert.name}</span>
-          <span className="t-small flex shrink-0 items-center gap-1.5 font-normal text-steel">
-            {isPdf ? <FileText size={15} aria-hidden="true" /> : <ExternalLink size={15} aria-hidden="true" />}
-            {isPdf ? 'PDF' : 'Credly'}
-          </span>
+        <a href={cert.link} target="_blank" rel="noopener" className="cert-card">
+          {body}
         </a>
       ) : (
-        <div>
-          <p className="font-[580]">{cert.name}</p>
-          <p className="t-small text-steel">
-            {[cert.issuer, cert.issueDate && `Issued ${cert.issueDate}`, cert.credentialId && `Credential ${cert.credentialId}`]
-              .filter(Boolean)
-              .join(', ')}
-          </p>
-        </div>
+        <div className="cert-card">{body}</div>
       )}
     </li>
   );

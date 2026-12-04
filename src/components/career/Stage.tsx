@@ -124,15 +124,6 @@ export function Stage({ stageRef }: { stageRef: RefObject<HTMLDivElement | null>
             <p className="text-[0.9rem] leading-tight font-[650] [font-stretch:108%]">{role.title}</p>
           )}
         </div>
-        {spread && (
-          <p className="stage-credit pointer-events-auto t-tiny mt-2 text-steel">
-            {model.name} by{' '}
-            <a href={model.credit.sourceUrl} target="_blank" rel="noopener" className="link">
-              {model.credit.author}
-            </a>
-            , {model.credit.license}
-          </p>
-        )}
       </div>
 
       <div className="absolute top-0 right-0 flex items-center gap-2 px-[1.35rem] pt-[0.95rem] spread:px-8 spread:pt-7">

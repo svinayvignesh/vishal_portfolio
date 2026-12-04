@@ -35,6 +35,8 @@ All text lives in [`src/data/portfolioData.ts`](src/data/portfolioData.ts): pers
 - **Featured project:** a project appears inside the role whose id matches its `roleId`.
 - **Results board:** entries in `results` link to a role by `roleId`. Give `before` and `after` only when both numbers are known.
 - **Certifications under the name:** mark up to four entries in `certifications` with `featured: true` (and a `short` label if the name is long). They show as tags under the name and link to the full list in Education and certifications.
+- **Certification seals:** every entry in `certifications` needs a `mark`, the acronym set in its seal (up to 6 characters, e.g. `PMP`, `AZ-900`). Featured ones get a safety-yellow seal. Give `issuer` (and `issueDate` if known) for the line under the name.
+- **About, at a glance:** `about.experience` is the big figure on the rating plate (`5+` years); `about.facts` are its rows (label and value). `about.values` sit round the continuous-improvement cycle, clockwise from the top (four of them fit the layout).
 - `npm test` checks that ids line up and every referenced file exists in `public/`.
 
 ## 3D models

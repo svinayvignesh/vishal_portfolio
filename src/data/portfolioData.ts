@@ -36,6 +36,8 @@ export interface Highlight {
 
 export interface Certification {
   name: string;
+  /** Acronym set in the certification's seal (up to 6 characters). */
+  mark: string;
   /** Shorter label for the strip under the name at the top of the page. */
   short?: string;
   /** Shown in that strip; the full list stays in Education and certifications. */
@@ -91,7 +93,10 @@ export interface PortfolioData {
   about: {
     headline: string;
     story: string[];
-    highlights: string[];
+    /** The big figure on the "At a glance" plate. */
+    experience: { value: string; label: string };
+    /** Rows on the "At a glance" plate. */
+    facts: { label: string; value: string }[];
     values: string[];
   };
   results: Result[];
@@ -125,13 +130,12 @@ export const portfolioData: PortfolioData = {
       'With over 5 years of experience across manufacturing, and industrial environments, I specialize in improving production performance through data-driven process improvement and hands-on engineering support. My background spans analytical engineering work and on-site shop-floor leadership, allowing me to bridge the gap between theory and execution.',
       'I have led Lean and continuous improvement initiatives across multiple facilities, supporting equipment commissioning, process stabilization, and operator readiness. My approach is practical and results-focused—grounded in engineering fundamentals, structured problem-solving, and sustainable improvements that deliver measurable gains in safety, quality, and productivity.',
     ],
-    highlights: [
-      '5+ years engineering experience',
-      'Expertise in Lean Manufacturing & CI',
-      'Proficient in Power BI, Tableau, MATLAB, Python',
-      'Strong background in process validation (IQ/OQ/PQ)',
-      'Lean Six Sigma Green Belt',
-      'Certified in Tableau & Azure',
+    experience: { value: '5+', label: 'years of engineering experience' },
+    facts: [
+      { label: 'Expertise', value: 'Lean manufacturing and continuous improvement' },
+      { label: 'Validation', value: 'Process validation (IQ / OQ / PQ)' },
+      { label: 'Data tools', value: 'Power BI, Tableau, MATLAB, Python' },
+      { label: 'Certified', value: 'PMP, Six Sigma Green Belt, Tableau, Azure' },
     ],
     values: ['Continuous Improvement', 'Data-Driven Decisions', 'Operational Excellence', 'Team Empowerment'],
   },
@@ -262,29 +266,44 @@ export const portfolioData: PortfolioData = {
   certifications: [
     {
       name: 'Project Management Professional (PMP)',
+      mark: 'PMP',
       short: 'PMP',
       featured: true,
+      issuer: 'PMI',
       link: '/certificates/pmp-certificate.pdf',
     },
     {
       name: 'CSSGB (Six Sigma Green Belt)',
+      mark: 'CSSGB',
       short: 'Six Sigma Green Belt',
       featured: true,
       issuer: 'TÜV SÜD',
       issueDate: 'Jul 2021',
       credentialId: 'IN/9993/94902',
     },
-    { name: 'SolidWorks CSWA', featured: true, link: '/certificates/solidworks-cswa.pdf' },
+    {
+      name: 'SolidWorks CSWA',
+      mark: 'CSWA',
+      featured: true,
+      issuer: 'Dassault Systèmes',
+      link: '/certificates/solidworks-cswa.pdf',
+    },
     {
       name: 'Tableau Desktop Specialist',
+      mark: 'TDS',
+      issuer: 'Tableau',
       link: 'https://www.credly.com/badges/b7bce271-d95a-4f51-9353-f4b1b2a4a938/linked_in_profile',
     },
     {
       name: 'Azure Fundamentals',
+      mark: 'AZ-900',
+      issuer: 'Microsoft',
       link: 'https://www.credly.com/badges/b41f7581-62fd-4b31-a688-0c9013df995a?source=linked_in_profile',
     },
     {
       name: 'AutoCAD Certified User',
+      mark: 'ACU',
+      issuer: 'Autodesk',
       link: 'https://www.credly.com/badges/5889ca21-7f4a-4df4-ae69-039febc71bfb?source=linked_in_profile',
     },
   ],

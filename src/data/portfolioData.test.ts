@@ -68,6 +68,10 @@ describe('portfolio data', () => {
     }
   });
 
+  it('gives every certification a seal mark short enough to fit the seal', () => {
+    for (const cert of certifications) expect(cert.mark.length, cert.name).toBeLessThanOrEqual(6);
+  });
+
   it('features two to four certifications under the name, with labels short enough for one line', () => {
     const featured = certifications.filter((cert) => cert.featured);
     expect(featured.length).toBeGreaterThanOrEqual(2);
